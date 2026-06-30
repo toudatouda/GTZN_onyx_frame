@@ -34,6 +34,7 @@ from onyx.auth.users import create_onyx_oauth_router
 from onyx.auth.users import fastapi_users
 from onyx.auth.users import mobile_auth_backend
 from onyx.auth.users import verify_user_auth_secret
+from onyx.auth.oa_sso import router as oa_sso_router
 from onyx.cache.interface import CacheBackendType
 from onyx.configs.app_configs import API_SERVER_THREADPOOL_SIZE
 from onyx.configs.app_configs import APP_API_PREFIX
@@ -577,6 +578,7 @@ def get_application(lifespan_override: Lifespan | None = None) -> FastAPI:
 
     include_router_with_global_prefix_prepended(application, pat_router)
     include_router_with_global_prefix_prepended(application, captcha_router)
+    include_auth_router_with_prefix(application, oa_sso_router)
 
     if AUTH_TYPE == AuthType.BASIC or AUTH_TYPE == AuthType.CLOUD:
         include_auth_router_with_prefix(

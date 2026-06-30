@@ -35,6 +35,19 @@ class GrantSource(str, PyEnum):
     SYSTEM = "SYSTEM"
 
 
+class PlatformUserBindStatus(str, PyEnum):
+    UNBOUND = "unbound"
+    BOUND = "bound"
+    PENDING_MANUAL = "pending_manual"
+    MISSING_CONTACT = "missing_contact"
+
+
+class SSOUserBindMethod(str, PyEnum):
+    AUTO_UNIQUE_NAME = "auto_unique_name"
+    AUTO_SAME_MOBILE_MULTI_POSITION = "auto_same_mobile_multi_position"
+    MANUAL = "manual"
+
+
 class IndexingStatus(str, PyEnum):
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"

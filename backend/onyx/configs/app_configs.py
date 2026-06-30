@@ -273,6 +273,18 @@ if _OIDC_SCOPE_OVERRIDE:
 # backwards compatibility for existing OIDC deployments.
 OIDC_PKCE_ENABLED = os.environ.get("OIDC_PKCE_ENABLED", "").lower() == "true"
 
+# OA SSO -> OIDC adapter. These values are consumed only by the adapter endpoints;
+# Onyx itself should still be configured as a normal OIDC client.
+OA_SSO_BASE_URL = os.environ.get("OA_SSO_BASE_URL", "").rstrip("/")
+OA_SSO_PUBLIC_KEY = os.environ.get("OA_SSO_PUBLIC_KEY", "")
+OA_SSO_PRIVATE_KEY = os.environ.get("OA_SSO_PRIVATE_KEY", "")
+OA_SSO_SYSID = os.environ.get("OA_SSO_SYSID", "ai_platform")
+OA_SSO_ADAPTER_ISSUER = os.environ.get("OA_SSO_ADAPTER_ISSUER", "").rstrip("/")
+OA_SSO_CALLBACK_URL = os.environ.get("OA_SSO_CALLBACK_URL", "")
+OA_SSO_OIDC_CLIENT_ID = os.environ.get("OA_SSO_OIDC_CLIENT_ID", "onyx")
+OA_SSO_OIDC_CLIENT_SECRET = os.environ.get("OA_SSO_OIDC_CLIENT_SECRET", "")
+OA_SSO_JWT_PRIVATE_KEY = os.environ.get("OA_SSO_JWT_PRIVATE_KEY", "")
+
 # Applicable for SAML Auth
 SAML_CONF_DIR = os.environ.get("SAML_CONF_DIR") or "/app/onyx/configs/saml_config"
 

@@ -72,6 +72,13 @@ PUBLIC_ENDPOINT_SPECS = [
     # oidc
     ("/auth/oidc/authorize", {"GET"}),
     ("/auth/oidc/callback", {"GET"}),
+    # OA SSO adapter, exposed as an OIDC provider to Onyx auth.
+    ("/auth/oa-sso/.well-known/openid-configuration", {"GET"}),
+    ("/auth/oa-sso/jwks", {"GET"}),
+    ("/auth/oa-sso/authorize", {"GET"}),
+    ("/auth/oa-sso/callback/{adapter_state}", {"GET"}),
+    ("/auth/oa-sso/token", {"POST"}),
+    ("/auth/oa-sso/userinfo", {"GET"}),
     # saml
     ("/auth/saml/authorize", {"GET"}),
     ("/auth/saml/callback", {"POST"}),

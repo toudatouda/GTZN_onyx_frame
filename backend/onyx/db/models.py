@@ -88,6 +88,7 @@ from onyx.db.enums import OpenSearchTenantMigrationStatus
 from onyx.db.enums import PatType
 from onyx.db.enums import Permission
 from onyx.db.enums import PermissionSyncStatus
+from onyx.db.enums import PlatformUserBindStatus
 from onyx.db.enums import PersonaSharePermission
 from onyx.db.enums import ProcessingMode
 from onyx.db.enums import SandboxStatus
@@ -96,6 +97,7 @@ from onyx.db.enums import ScheduledTaskStatus
 from onyx.db.enums import ScheduledTaskTriggerSource
 from onyx.db.enums import SessionOrigin
 from onyx.db.enums import SharingScope
+from onyx.db.enums import SSOUserBindMethod
 from onyx.db.enums import SwitchoverType
 from onyx.db.enums import SyncStatus
 from onyx.db.enums import SyncType
@@ -461,6 +463,85 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     def is_anonymous(self) -> bool:
         """Returns True if this is the anonymous user."""
         return str(self.id) == ANONYMOUS_USER_UUID
+
+
+class OrgContactList(Base):
+    __tablename__ = "org_contact_list"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    company_name: Mapped[str] = mapped_column(Text, nullable=False)
+    department_name: Mapped[str] = mapped_column(Text, nullable=False)
+    org_path: Mapped[str] = mapped_column(Text, nullable=False)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    job_title: Mapped[str] = mapped_column(Text, nullable=False)
+    mobile: Mapped[str | None] = mapped_column(Text, nullable=True)
+    office_phone: Mapped[str | None] = mapped_column(Text, nullable=True)
+    email: Mapped[str | None] = mapped_column(Text, nullable=True)
+    office_room: Mapped[str | None] = mapped_column(Text, nullable=True)
+    department_sort: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    person_sort: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class PlatformUser(Base):
+    __tablename__ = "platform_user"
+
+    name_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)
+    bind_status: Mapped[PlatformUserBindStatus] = mapped_column(
+        Enum(
+            PlatformUserBindStatus,
+            native_enum=False,
+            values_callable=lambda enum_cls: [item.value for item in enum_cls],
+        ),
+        nullable=False,
+        default=PlatformUserBindStatus.UNBOUND,
+        server_default=PlatformUserBindStatus.UNBOUND.value,
+    )
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    sso_binding: Mapped["SSOUserBinding | None"] = relationship(
+        "SSOUserBinding",
+        back_populates="platform_user",
+        uselist=False,
+    )
+
+
+class SSOUserBinding(Base):
+    __tablename__ = "sso_user_binding"
+
+    user_no: Mapped[str] = mapped_column(Text, primary_key=True)
+    name_key: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("platform_user.name_key"),
+        nullable=False,
+        unique=True,
+    )
+    user_name: Mapped[str] = mapped_column(Text, nullable=False)
+    contact_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("org_contact_list.id"),
+        nullable=True,
+    )
+    bind_method: Mapped[SSOUserBindMethod] = mapped_column(
+        Enum(
+            SSOUserBindMethod,
+            native_enum=False,
+            values_callable=lambda enum_cls: [item.value for item in enum_cls],
+        ),
+        nullable=False,
+    )
+    bind_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    platform_user: Mapped[PlatformUser] = relationship(
+        "PlatformUser",
+        back_populates="sso_binding",
+    )
+    contact: Mapped[OrgContactList | None] = relationship("OrgContactList")
 
 
 class AccessToken(SQLAlchemyBaseAccessTokenTableUUID, Base):
