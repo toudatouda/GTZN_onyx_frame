@@ -97,6 +97,7 @@ from onyx.configs.app_configs import DEV_MODE
 from onyx.configs.app_configs import EMAIL_CONFIGURED
 from onyx.configs.app_configs import INTEGRATION_TESTS_MODE
 from onyx.configs.app_configs import JWT_PUBLIC_KEY_URL
+from onyx.configs.app_configs import NO_LOGIN_MODE
 from onyx.configs.app_configs import REDIS_AUTH_KEY_PREFIX
 from onyx.configs.app_configs import REQUIRE_EMAIL_VERIFICATION
 from onyx.configs.app_configs import SESSION_EXPIRE_TIME_SECONDS
@@ -2048,7 +2049,7 @@ async def current_user_with_expired_token(
 async def current_limited_user(
     user: User | None = Depends(optional_user),
 ) -> User:
-    return await double_check_user(user)
+    return await double_check_user(user, allow_anonymous_access=NO_LOGIN_MODE)
 
 
 async def current_chat_accessible_user(
@@ -2057,16 +2058,18 @@ async def current_chat_accessible_user(
     tenant_id = get_current_tenant_id()
 
     return await double_check_user(
-        user, allow_anonymous_access=anonymous_user_enabled(tenant_id=tenant_id)
+        user,
+        allow_anonymous_access=NO_LOGIN_MODE
+        or anonymous_user_enabled(tenant_id=tenant_id),
     )
 
 
 async def current_user(
     user: User | None = Depends(optional_user),
 ) -> User:
-    user = await double_check_user(user)
+    user = await double_check_user(user, allow_anonymous_access=NO_LOGIN_MODE)
 
-    if is_limited_user(user):
+    if is_limited_user(user) and not user.is_anonymous:
         raise BasicAuthenticationError(
             detail="Access denied. User has limited permissions.",
         )

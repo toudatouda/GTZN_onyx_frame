@@ -1470,6 +1470,8 @@ configMap:
   OA_SSO_JWT_PRIVATE_KEY: ""
   # 1 Day Default
   SESSION_EXPIRE_TIME_SECONDS: "86400"
+  # Local/demo only: admit unauthenticated users as the limited anonymous user.
+  NO_LOGIN_MODE: ""
   # Can be something like onyx.app, as an extra double-check
   VALID_EMAIL_DOMAINS: "oa.local"
   # /metrics requires a bearer token by default and returns 401 until one is set

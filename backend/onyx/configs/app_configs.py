@@ -167,6 +167,7 @@ MASK_CREDENTIAL_PREFIX = (
 )
 
 AUTH_BACKEND = AuthBackend(os.environ.get("AUTH_BACKEND") or AuthBackend.REDIS.value)
+NO_LOGIN_MODE = os.environ.get("NO_LOGIN_MODE", "").lower() == "true"
 
 SESSION_EXPIRE_TIME_SECONDS = int(
     os.environ.get("SESSION_EXPIRE_TIME_SECONDS")

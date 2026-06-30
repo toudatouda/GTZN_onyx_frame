@@ -10,6 +10,7 @@ from onyx import __version__
 from onyx.auth.users import anonymous_user_enabled
 from onyx.auth.users import user_needs_to_be_verified
 from onyx.configs.app_configs import AUTH_TYPE
+from onyx.configs.app_configs import NO_LOGIN_MODE
 from onyx.configs.app_configs import OAUTH_ENABLED
 from onyx.configs.constants import AuthType
 from onyx.configs.constants import DEV_VERSION_PATTERN
@@ -52,7 +53,7 @@ async def get_auth_type(response: Response) -> AuthTypeResponse:
     return AuthTypeResponse(
         auth_type=AUTH_TYPE,
         requires_verification=user_needs_to_be_verified(),
-        anonymous_user_enabled=anonymous_user_enabled(),
+        anonymous_user_enabled=NO_LOGIN_MODE or anonymous_user_enabled(),
         password_min_length=get_security_settings().password_min_length,
         has_users=has_users,
         oauth_enabled=OAUTH_ENABLED,

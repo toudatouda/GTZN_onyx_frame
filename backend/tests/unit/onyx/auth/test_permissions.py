@@ -15,6 +15,9 @@ from onyx.auth.permissions import IMPLIED_PERMISSIONS
 from onyx.auth.permissions import NON_TOGGLEABLE_PERMISSIONS
 from onyx.auth.permissions import require_permission
 from onyx.auth.permissions import resolve_effective_permissions
+from onyx.auth.users import BasicAuthenticationError
+from onyx.auth.users import current_limited_user
+from onyx.auth.users import current_user
 from onyx.auth.users import get_anonymous_user
 from onyx.db.enums import Permission
 from onyx.error_handling.error_codes import OnyxErrorCode
@@ -359,6 +362,48 @@ class TestAnonymousUserPermissions:
         with pytest.raises(OnyxError) as exc_info:
             await dep(request=_request([Permission.READ_SEARCH]), user=user)
         assert exc_info.value.error_code == OnyxErrorCode.INSUFFICIENT_PERMISSIONS
+
+    @pytest.mark.asyncio
+    async def test_no_login_mode_admits_anonymous_limited_user(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("onyx.auth.users.NO_LOGIN_MODE", True)
+
+        user = await current_limited_user(None)
+
+        assert user.is_anonymous
+        assert get_effective_permissions(user) == {
+            Permission.BASIC_ACCESS,
+            Permission.READ_SEARCH,
+            Permission.READ_CHAT,
+            Permission.WRITE_CHAT,
+        }
+
+    @pytest.mark.asyncio
+    async def test_no_login_mode_admits_basic_permission(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("onyx.auth.users.NO_LOGIN_MODE", True)
+
+        user = await current_user(None)
+
+        assert user.is_anonymous
+
+    @pytest.mark.asyncio
+    async def test_no_login_mode_still_rejects_admin_permission(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("onyx.auth.users.NO_LOGIN_MODE", True)
+
+        dep = require_permission(Permission.FULL_ADMIN_PANEL_ACCESS)
+        with pytest.raises(OnyxError) as exc_info:
+            await dep(request=_request(), user=await current_user(None))
+        assert exc_info.value.error_code == OnyxErrorCode.INSUFFICIENT_PERMISSIONS
+
+    @pytest.mark.asyncio
+    async def test_no_login_mode_off_still_requires_authentication(self) -> None:
+        with pytest.raises(BasicAuthenticationError):
+            await current_limited_user(None)
 
 
 # ---------------------------------------------------------------------------

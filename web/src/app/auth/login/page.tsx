@@ -52,7 +52,11 @@ export default async function Page(props: PageProps) {
   }
 
   // if user is already logged in, take them to the main app page
-  if (currentUser && currentUser.is_active && !currentUser.is_anonymous_user) {
+  if (
+    currentUser &&
+    currentUser.is_active &&
+    (!currentUser.is_anonymous_user || authTypeMetadata?.anonymousUserEnabled)
+  ) {
     console.log("Login page: User is logged in, redirecting to chat", {
       userId: currentUser.id,
       is_active: currentUser.is_active,
