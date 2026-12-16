@@ -40,7 +40,7 @@ jobs:
           version: v3.19.0
 
       - name: Set up chart-testing
-        uses: helm/chart-testing-action@2e2940618cb426dce2999631d543b53cdcfc8527
+        uses: helm/chart-testing-action@4fb4e70dfe7c85723ead67aac9b2d8b363729be0
         with:
           uv_version: "0.9.9"
 
